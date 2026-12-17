@@ -1172,13 +1172,15 @@ namespace TKMK
                 sbSql.Clear();
                 sbSqlQuery.Clear();
 
-                sbSql.AppendFormat(@"  
+                sbSql.Append(@"
                                     SELECT [CARNO],[CARNAME],[CARKIND]
                                     FROM [TKMK].[dbo].[GROUPCAR]
-                                    WHERE [CARNO]='{0}'
-                                        ", CARNO);
+                                    WHERE [CARNO]=@CARNO
+                                        ");
 
+                //參數化查詢，避免車號含單引號時出錯及 SQL Injection
                 adapter1 = new SqlDataAdapter(@"" + sbSql, sqlConn);
+                adapter1.SelectCommand.Parameters.AddWithValue("@CARNO", CARNO ?? (object)DBNull.Value);
 
                 sqlCmdBuilder1 = new SqlCommandBuilder(adapter1);
                 sqlConn.Open();
@@ -1424,60 +1426,61 @@ namespace TKMK
                 sqlConn.Open();
                 tran = sqlConn.BeginTransaction();
       
-                sbSql.AppendFormat(@" 
+                sbSql.Append(@"
                                     UPDATE [TKMK].[dbo].[GROUPSALES]
-                                    SET 
-                                    CARCOMPANY='{1}'
-                                    ,TA008NO='{2}'
-                                    ,TA008='{3}'
-                                    ,CARNO='{4}'
-                                    ,CARNAME='{5}'
-                                    ,CARKIND='{6}'
-                                    ,GROUPKIND='{7}'
-                                    ,ISEXCHANGE='{8}'
-                                    ,CARNUM='{9}'
-                                    ,GUSETNUM='{10}'
-                                    ,EXCHANNO='{11}'
-                                    ,EXCHANACOOUNT='{12}'
-                                    ,STATUS='{13}'
-                                    ,PLAYDAYKINDS='{14}'
-                                    ,PLAYDAYS='{15}'
-                                    ,DRIVERS='{16}'
-                                    ,TOURS='{17}'
-                                    ,GROUPSALES_LOGIN='{18}'
-                                    ,PLAYPROCESS='{19}'
-                                    ,TRAVELNAMES='{20}'
-                                    ,COMPANYNAMES='{21}'
-                                    WHERE ID='{0}'
-                                  ", ID
-                                    , CARCOMPANY
-                                    , TA008NO
-                                    , TA008
-                                    , CARNO
-                                    , CARNAME
-                                    , CARKIND
-                                    , GROUPKIND
-                                    , ISEXCHANGE
-                                    , CARNUM
-                                    , GUSETNUM
-                                    , EXCHANNO
-                                    , EXCHANACOOUNT
-                                    , STATUS
-                                    , PLAYDAYKINDS
-                                    , PLAYDAYS
-                                    , DRIVERS
-                                    , TOURS
-                                    , GROUPSALES_LOGIN
-                                    , PLAYPROCESS
-                                    , TRAVELNAMES
-                                    , (COMPANYNAMES ?? "").Replace("'", "''")
-                                  );
+                                    SET
+                                    CARCOMPANY=@CARCOMPANY
+                                    ,TA008NO=@TA008NO
+                                    ,TA008=@TA008
+                                    ,CARNO=@CARNO
+                                    ,CARNAME=@CARNAME
+                                    ,CARKIND=@CARKIND
+                                    ,GROUPKIND=@GROUPKIND
+                                    ,ISEXCHANGE=@ISEXCHANGE
+                                    ,CARNUM=@CARNUM
+                                    ,GUSETNUM=@GUSETNUM
+                                    ,EXCHANNO=@EXCHANNO
+                                    ,EXCHANACOOUNT=@EXCHANACOOUNT
+                                    ,STATUS=@STATUS
+                                    ,PLAYDAYKINDS=@PLAYDAYKINDS
+                                    ,PLAYDAYS=@PLAYDAYS
+                                    ,DRIVERS=@DRIVERS
+                                    ,TOURS=@TOURS
+                                    ,GROUPSALES_LOGIN=@GROUPSALES_LOGIN
+                                    ,PLAYPROCESS=@PLAYPROCESS
+                                    ,TRAVELNAMES=@TRAVELNAMES
+                                    ,COMPANYNAMES=@COMPANYNAMES
+                                    WHERE ID=@ID
+                                  ");
 
-                cmd.Connection = sqlConn;
-                cmd.CommandTimeout = 60;
-                cmd.CommandText = sbSql.ToString();
-                cmd.Transaction = tran;
-                result = cmd.ExecuteNonQuery();
+                //參數化查詢，避免欄位含單引號時出錯及 SQL Injection
+                using (SqlCommand updCmd = new SqlCommand(sbSql.ToString(), sqlConn, tran))
+                {
+                    updCmd.CommandTimeout = 60;
+                    updCmd.Parameters.AddWithValue("@ID", ID ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@CARCOMPANY", CARCOMPANY ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@TA008NO", TA008NO ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@TA008", TA008 ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@CARNO", CARNO ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@CARNAME", CARNAME ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@CARKIND", CARKIND ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@GROUPKIND", GROUPKIND ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@ISEXCHANGE", ISEXCHANGE ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@CARNUM", CARNUM ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@GUSETNUM", GUSETNUM ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@EXCHANNO", EXCHANNO ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@EXCHANACOOUNT", EXCHANACOOUNT ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@STATUS", STATUS ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@PLAYDAYKINDS", PLAYDAYKINDS ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@PLAYDAYS", PLAYDAYS ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@DRIVERS", DRIVERS ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@TOURS", TOURS ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@GROUPSALES_LOGIN", GROUPSALES_LOGIN ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@PLAYPROCESS", PLAYPROCESS ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@TRAVELNAMES", TRAVELNAMES ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@COMPANYNAMES", COMPANYNAMES ?? (object)DBNull.Value);
+                    result = updCmd.ExecuteNonQuery();
+                }
 
                 if (result == 0)
                 {
@@ -1530,19 +1533,23 @@ namespace TKMK
                 sqlConn.Open();
                 tran = sqlConn.BeginTransaction();
 
-                sbSql.AppendFormat(@" 
+                sbSql.Append(@"
                                     INSERT INTO [TKMK].[dbo].[GROUPCAR]
                                     ([CARNO],[CARNAME],[CARKIND],[CARCOMPANY])
                                     VALUES
-                                    ('{0}','{1}','{2}','{3}')
-                                    ", CARNO, CARNAME, CARKIND, CARCOMPANY);
+                                    (@CARNO,@CARNAME,@CARKIND,@CARCOMPANY)
+                                    ");
 
-
-                cmd.Connection = sqlConn;
-                cmd.CommandTimeout = 60;
-                cmd.CommandText = sbSql.ToString();
-                cmd.Transaction = tran;
-                result = cmd.ExecuteNonQuery();
+                //參數化查詢，避免車名含單引號時出錯及 SQL Injection
+                using (SqlCommand carCmd = new SqlCommand(sbSql.ToString(), sqlConn, tran))
+                {
+                    carCmd.CommandTimeout = 60;
+                    carCmd.Parameters.AddWithValue("@CARNO", CARNO ?? (object)DBNull.Value);
+                    carCmd.Parameters.AddWithValue("@CARNAME", CARNAME ?? (object)DBNull.Value);
+                    carCmd.Parameters.AddWithValue("@CARKIND", CARKIND ?? (object)DBNull.Value);
+                    carCmd.Parameters.AddWithValue("@CARCOMPANY", CARCOMPANY ?? (object)DBNull.Value);
+                    result = carCmd.ExecuteNonQuery();
+                }
 
                 if (result == 0)
                 {
@@ -1590,17 +1597,21 @@ namespace TKMK
                 sqlConn.Open();
                 tran = sqlConn.BeginTransaction();
 
-                sbSql.AppendFormat(@" 
+                sbSql.Append(@"
                                     UPDATE [TKMK].[dbo].[GROUPCAR]
-                                    SET [CARNAME]='{1}',[CARKIND]='{2}',[CARCOMPANY]='{3}'
-                                    WHERE [CARNO]='{0}'", CARNO, CARNAME, CARKIND, CARCOMPANY);
-       
+                                    SET [CARNAME]=@CARNAME,[CARKIND]=@CARKIND,[CARCOMPANY]=@CARCOMPANY
+                                    WHERE [CARNO]=@CARNO");
 
-                cmd.Connection = sqlConn;
-                cmd.CommandTimeout = 60;
-                cmd.CommandText = sbSql.ToString();
-                cmd.Transaction = tran;
-                result = cmd.ExecuteNonQuery();
+                //參數化查詢，避免車名含單引號時出錯及 SQL Injection
+                using (SqlCommand carCmd = new SqlCommand(sbSql.ToString(), sqlConn, tran))
+                {
+                    carCmd.CommandTimeout = 60;
+                    carCmd.Parameters.AddWithValue("@CARNO", CARNO ?? (object)DBNull.Value);
+                    carCmd.Parameters.AddWithValue("@CARNAME", CARNAME ?? (object)DBNull.Value);
+                    carCmd.Parameters.AddWithValue("@CARKIND", CARKIND ?? (object)DBNull.Value);
+                    carCmd.Parameters.AddWithValue("@CARCOMPANY", CARCOMPANY ?? (object)DBNull.Value);
+                    result = carCmd.ExecuteNonQuery();
+                }
 
                 if (result == 0)
                 {
@@ -3787,25 +3798,24 @@ namespace TKMK
                 tran = sqlConn.BeginTransaction();
 
 
-                sbSql.AppendFormat(@" 
+                sbSql.Append(@"
                                     UPDATE [TKMK].[dbo].[GROUPSALES]
-                                    SET CARNO='{1}',CARNAME='{2}',DRIVERS='{3}',TOURS='{4}',TRAVELNAMES='{5}'
-                                    WHERE [ID]='{0}'
-                                    
-                                    ", ID
-                                    , CARNO
-                                    , CARNAME                                  
-                                    , DRIVERS
-                                    , TOURS
-                                    , TRAVELNAMES
-                                    );
-                sbSql.AppendFormat(@" ");
+                                    SET CARNO=@CARNO,CARNAME=@CARNAME,DRIVERS=@DRIVERS,TOURS=@TOURS,TRAVELNAMES=@TRAVELNAMES
+                                    WHERE [ID]=@ID
+                                    ");
 
-                cmd.Connection = sqlConn;
-                cmd.CommandTimeout = 60;
-                cmd.CommandText = sbSql.ToString();
-                cmd.Transaction = tran;
-                result = cmd.ExecuteNonQuery();
+                //參數化查詢，避免欄位含單引號時出錯及 SQL Injection
+                using (SqlCommand updCmd = new SqlCommand(sbSql.ToString(), sqlConn, tran))
+                {
+                    updCmd.CommandTimeout = 60;
+                    updCmd.Parameters.AddWithValue("@ID", ID ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@CARNO", CARNO ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@CARNAME", CARNAME ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@DRIVERS", DRIVERS ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@TOURS", TOURS ?? (object)DBNull.Value);
+                    updCmd.Parameters.AddWithValue("@TRAVELNAMES", TRAVELNAMES ?? (object)DBNull.Value);
+                    result = updCmd.ExecuteNonQuery();
+                }
 
                 if (result == 0)
                 {
@@ -4928,7 +4938,7 @@ namespace TKMK
                     {
                         ADDGROUPCAR(CARNO, CARNAME, CARKIND, CARCOMPANY);
                     }
-                    else if (ISCAR == 1)
+                    else if (ISCAR >= 1) //已存在(含重複資料)時一律更新
                     {
                         UPDATEGROUPCAR(CARNO, CARNAME, CARKIND, CARCOMPANY);
                     }
@@ -5003,7 +5013,7 @@ namespace TKMK
                         {
                             ADDGROUPCAR(CARNO, CARNAME, CARKIND, CARCOMPANY);
                         }
-                        else if (ISCAR == 1)
+                        else if (ISCAR >= 1) //已存在(含重複資料)時一律更新
                         {
                             UPDATEGROUPCAR(CARNO, CARNAME, CARKIND, CARCOMPANY);
                         }
